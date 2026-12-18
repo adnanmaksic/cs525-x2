@@ -1,0 +1,730 @@
+=== x2 measure.sh  vantage=laptop ===
+date      2026-12-18T00:58:19Z
+hostname  Adnan
+uname     Linux Adnan 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+commit    none (this checkout has no commits yet)
+openssl   OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+--- curl --version
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7
+Release-Date: 2023-12-06, security patched: 8.5.0-2ubuntu10.8
+Protocols: dict file ftp ftps gopher gophers http https imap imaps ldap ldaps mqtt pop3 pop3s rtmp rtsp scp sftp smb smbs smtp smtps telnet tftp
+Features: alt-svc AsynchDNS brotli GSS-API HSTS HTTP2 HTTPS-proxy IDN IPv6 Kerberos Largefile libz NTLM PSL SPNEGO SSL threadsafe TLS-SRP UnixSockets zstd
+--- ip -4 addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet 10.255.255.254/32 brd 10.255.255.254 scope global lo
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1280 qdisc mq state UP group default qlen 1000
+    inet 172.30.120.188/20 brd 172.30.127.255 scope global eth0
+       valid_lft forever preferred_lft forever
+--- ip route
+default via 172.30.112.1 dev eth0 proto kernel 
+172.30.112.0/20 dev eth0 proto kernel scope link src 172.30.120.188 
+--- ip neigh
+172.30.112.1 dev eth0 lladdr 00:15:5d:7b:3d:18 REACHABLE 
+(this is WSL: the Linux side above sits behind Windows' own NAT; the Windows side follows)
+--- windows: Get-NetIPAddress -AddressFamily IPv4 | Sort-Object InterfaceAlias | Format-Table -AutoSize InterfaceAlias,IPAddress,PrefixLength,PrefixOrigin
+
+InterfaceAlias                     IPAddress      PrefixLength PrefixOrigin
+--------------                     ---------      ------------ ------------
+Ethernet                           10.25.128.184            32       Manual
+Ethernet 2                         192.168.56.1             24       Manual
+Local Area Connection* 1           169.254.57.35            16    WellKnown
+Loopback Pseudo-Interface 1        127.0.0.1                 8    WellKnown
+vEthernet (Default Switch)         172.19.48.1              20       Manual
+vEthernet (WSL (Hyper-V firewall)) 172.30.112.1             20       Manual
+Wi-Fi                              192.168.12.240           24         Dhcp
+
+
+--- windows: Get-NetRoute -AddressFamily IPv4 -DestinationPrefix 0.0.0.0/0 | Format-Table -AutoSize InterfaceAlias,DestinationPrefix,NextHop,RouteMetric
+
+InterfaceAlias DestinationPrefix NextHop      RouteMetric
+-------------- ----------------- -------      -----------
+Ethernet       0.0.0.0/0         0.0.0.0              139
+Wi-Fi          0.0.0.0/0         192.168.12.1           0
+
+
+--- windows: arp.exe -a
+
+Interface: 192.168.12.240 --- 0x4
+  Internet Address      Physical Address      Type
+  192.168.12.1          bc-af-6e-71-d4-62     dynamic   
+  192.168.12.104        b0-e4-5c-fe-22-90     dynamic   
+  192.168.12.137        e6-aa-e4-3e-8d-a2     dynamic   
+  192.168.12.142        8a-74-7a-2a-c5-8f     dynamic   
+  192.168.12.151        00-72-ee-1e-7a-ad     dynamic   
+  192.168.12.167        e8-f4-08-2b-07-73     dynamic   
+  192.168.12.183        28-de-1c-c1-19-cd     dynamic   
+  192.168.12.201        06-6c-ac-7c-16-25     dynamic   
+  192.168.12.247        de-38-40-c2-ec-e3     dynamic   
+  192.168.12.255        ff-ff-ff-ff-ff-ff     static    
+  224.0.0.22            01-00-5e-00-00-16     static    
+  224.0.0.251           01-00-5e-00-00-fb     static    
+  224.0.0.252           01-00-5e-00-00-fc     static    
+  239.255.255.250       01-00-5e-7f-ff-fa     static    
+  255.255.255.255       ff-ff-ff-ff-ff-ff     static    
+
+Interface: 192.168.56.1 --- 0xf
+  Internet Address      Physical Address      Type
+  192.168.56.255        ff-ff-ff-ff-ff-ff     static    
+  224.0.0.22            01-00-5e-00-00-16     static    
+  224.0.0.251           01-00-5e-00-00-fb     static    
+  224.0.0.252           01-00-5e-00-00-fc     static    
+  239.255.255.250       01-00-5e-7f-ff-fa     static    
+
+Interface: 10.25.128.184 --- 0x12
+  Internet Address      Physical Address      Type
+  10.50.23.249          02-50-41-00-00-02     dynamic   
+  10.50.23.250          02-50-41-00-00-02     dynamic   
+  23.216.6.143          02-50-41-00-00-02     dynamic   
+  23.216.6.145          02-50-41-00-00-02     dynamic   
+  224.0.0.22            01-00-5e-00-00-16     static    
+  224.0.0.251           01-00-5e-00-00-fb     static    
+  224.0.0.252           01-00-5e-00-00-fc     static    
+  239.255.255.250       01-00-5e-7f-ff-fa     static    
+
+Interface: 172.19.48.1 --- 0x27
+  Internet Address      Physical Address      Type
+  172.19.63.255         ff-ff-ff-ff-ff-ff     static    
+  224.0.0.22            01-00-5e-00-00-16     static    
+  224.0.0.251           01-00-5e-00-00-fb     static    
+  224.0.0.252           01-00-5e-00-00-fc     static    
+  239.255.255.250       01-00-5e-7f-ff-fa     static    
+  255.255.255.255       ff-ff-ff-ff-ff-ff     static    
+
+Interface: 172.30.112.1 --- 0x36
+  Internet Address      Physical Address      Type
+  172.30.120.188        00-15-5d-0a-e9-4b     dynamic   
+  172.30.127.255        ff-ff-ff-ff-ff-ff     static    
+  224.0.0.22            01-00-5e-00-00-16     static    
+  224.0.0.251           01-00-5e-00-00-fb     static    
+  224.0.0.252           01-00-5e-00-00-fc     static    
+  239.255.255.250       01-00-5e-7f-ff-fa     static    
+--- link
+--- windows: netsh wlan show interfaces
+
+There is 1 interface on the system: 
+
+    Name                   : Wi-Fi
+    Description            : Intel(R) Wi-Fi 6E AX211 160MHz
+    GUID                   : 1c2c4c33-6b52-4d10-b6fd-51b96b4907eb
+    Physical address       : 24:eb:16:99:1d:44
+    Interface type         : Primary
+    State                  : connected
+    AP BSSID               : bc:af:6e:71:d4:65
+         Colocated APs:    : 3
+            BSSID: bc:af:6e:71:d4:64,  Band: 2.4 GHz,  Channel: 2
+            BSSID: bc:af:6e:71:d4:66,  Band: 6 GHz,  Channel: 181
+            BSSID: be:af:6e:01:d4:66,  Band: 6 GHz,  Channel: 181
+    Band                   : 5 GHz
+    Channel                : 149
+    Connected Akm-cipher   : [ akm = 00-0f-ac:08, cipher =  00-0f-ac:04 ]
+    Network type           : Infrastructure
+    Radio type             : 802.11ax
+    Authentication         : WPA3-Personal  (H2E)
+    Cipher                 : CCMP
+    Connection mode        : Auto Connect
+    Receive rate (Mbps)    : 649
+    Transmit rate (Mbps)   : 360
+    Signal                 : 80% 
+    Rssi                   : -67
+    QoS MSCS Configured         : 0
+    QoS Map Configured          : 0
+    QoS Map Allowed by Policy   : 0
+
+--- windows: Get-NetAdapter -Physical | Where-Object Status -eq Up | Format-List Name,InterfaceDescription,MediaType,PhysicalMediaType,LinkSpeed,FullDuplex,MacAddress
+
+
+Name                 : Wi-Fi
+InterfaceDescription : Intel(R) Wi-Fi 6E AX211 160MHz
+MediaType            : Native 802.11
+PhysicalMediaType    : Native 802.11
+LinkSpeed            : 360 Mbps
+FullDuplex           : False
+MacAddress           : 24-EB-16-99-1D-44
+
+
+
+note: Windows reports the signal as a percentage and as Rssi (dBm), but not the noise floor or the channel width
+
+=== public address  00:58:25 ===
+curl -4 https://checkip.amazonaws.com/
+public address  172.56.148.184
+
+=== who owns 172.56.148.184  00:58:25 ===
+curl https://stat.ripe.net/data/network-info/data.json?resource=172.56.148.184
+{"messages":[],"see_also":[],"version":"1.1","data_call_name":"network-info","data_call_status":"supported","cached":false,"expiry":"2026-12-18T00:58:41.319014","query_id":"20261218005826-32b7c967-ebaa-4dc7-ba1e-6787b6403afa","process_time":20,"server_id":"app167","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:26.321915","data":{"asns":["21928"],"prefix":"172.56.148.0/23"}}
+
+=== who owns boise-state 23.185.0.4  00:58:26 ===
+tlscheck -4 www.boisestate.edu resolved it to 23.185.0.4
+curl https://stat.ripe.net/data/network-info/data.json?resource=23.185.0.4
+{"messages":[],"see_also":[],"version":"1.1","data_call_name":"network-info","data_call_status":"supported","cached":false,"expiry":"2026-12-18T00:58:42.268394","query_id":"20261218005827-14829924-364f-4296-ad09-edb390e6ddf3","process_time":9,"server_id":"app185","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:27.269609","data":{"asns":["54113"],"prefix":"23.185.0.0/24"}}
+
+=== who owns cdn 104.20.23.154  00:58:27 ===
+tlscheck -4 example.com resolved it to 104.20.23.154
+curl https://stat.ripe.net/data/network-info/data.json?resource=104.20.23.154
+{"messages":[],"see_also":[],"version":"1.1","data_call_name":"network-info","data_call_status":"supported","cached":false,"expiry":"2026-12-18T00:58:43.285330","query_id":"20261218005828-c426b214-7cd1-413e-a2a7-34a277c6beb0","process_time":12,"server_id":"app193","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:28.287588","data":{"asns":["13335"],"prefix":"104.20.16.0/20"}}
+
+=== who owns utah 198.60.22.13  00:58:28 ===
+tlscheck -4 mirrors.xmission.com resolved it to 198.60.22.13
+curl https://stat.ripe.net/data/network-info/data.json?resource=198.60.22.13
+{"messages":[],"see_also":[],"version":"1.1","data_call_name":"network-info","data_call_status":"supported","cached":false,"expiry":"2026-12-18T00:58:44.353937","query_id":"20261218005829-ac4e0bf8-3e2d-40a6-8ef7-f8cac8ce9263","process_time":16,"server_id":"app191","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:29.356554","data":{"asns":["6315"],"prefix":"198.60.22.0/24"}}
+
+=== who owns california 169.229.200.70  00:58:29 ===
+tlscheck -4 mirrors.ocf.berkeley.edu resolved it to 169.229.200.70
+curl https://stat.ripe.net/data/network-info/data.json?resource=169.229.200.70
+{"messages":[],"see_also":[],"version":"1.1","data_call_name":"network-info","data_call_status":"supported","cached":false,"expiry":"2026-12-18T00:58:45.441873","query_id":"20261218005830-466101a8-42b1-453c-ba65-4d8aa1e19c66","process_time":10,"server_id":"app189","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:30.443707","data":{"asns":["25"],"prefix":"169.229.0.0/16"}}
+
+=== who owns new-york 129.21.171.72  00:58:30 ===
+tlscheck -4 mirrors.rit.edu resolved it to 129.21.171.72
+curl https://stat.ripe.net/data/network-info/data.json?resource=129.21.171.72
+{"messages":[],"see_also":[],"version":"1.1","data_call_name":"network-info","data_call_status":"supported","cached":false,"expiry":"2026-12-18T00:58:46.635036","query_id":"20261218005831-6cc818ec-846e-4f2f-ab0e-657dc4f25a77","process_time":8,"server_id":"app173","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:31.635947","data":{"asns":["4385"],"prefix":"129.21.0.0/16"}}
+
+=== who owns germany 131.188.12.211  00:58:32 ===
+tlscheck -4 ftp.fau.de resolved it to 131.188.12.211
+curl https://stat.ripe.net/data/network-info/data.json?resource=131.188.12.211
+{"messages":[],"see_also":[],"version":"1.1","data_call_name":"network-info","data_call_status":"supported","cached":false,"expiry":"2026-12-18T00:58:48.111892","query_id":"20261218005833-736c01f9-8a21-434e-aea8-a4ecfa190b0a","process_time":7,"server_id":"app161","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:33.112869","data":{"asns":["680"],"prefix":"131.188.0.0/16"}}
+
+=== who owns japan 150.65.7.130  00:58:34 ===
+tlscheck -4 ftp.jaist.ac.jp resolved it to 150.65.7.130
+curl https://stat.ripe.net/data/network-info/data.json?resource=150.65.7.130
+{"messages":[],"see_also":[],"version":"1.1","data_call_name":"network-info","data_call_status":"supported","cached":false,"expiry":"2026-12-18T00:58:49.928551","query_id":"20261218005834-84d8f4d7-6196-457f-b6de-70fcc6c81913","process_time":10,"server_id":"app182","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:34.930301","data":{"asns":["17932"],"prefix":"150.65.0.0/16"}}
+
+=== who owns AS21928  00:58:35 ===
+curl https://stat.ripe.net/data/as-overview/data.json?resource=AS21928
+{"messages":[],"see_also":[],"version":"1.3","data_call_name":"as-overview","data_call_status":"supported - based on 2.1","cached":true,"expiry":"2026-12-18T01:02:24.928969","query_id":"20261218005835-0681f881-76f1-4c07-b57c-dc07a2b24d02","process_time":10,"server_id":"app198","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:35.766967","data":{"type":"as","resource":"21928","block":{"resource":"21504-23455","desc":"Assigned by ARIN","name":"IANA 16-bit Autonomous System (AS) Numbers Registry"},"holder":"T-MOBILE-AS21928 - T-Mobile USA, Inc.","announced":true,"query_starttime":"2026-12-17T16:00:00","query_endtime":"2026-12-17T16:00:00"}}
+
+=== who owns AS54113  00:58:35 ===
+curl https://stat.ripe.net/data/as-overview/data.json?resource=AS54113
+{"messages":[],"see_also":[],"version":"1.3","data_call_name":"as-overview","data_call_status":"supported - based on 2.1","cached":true,"expiry":"2026-12-18T01:01:21.407626","query_id":"20261218005836-a197511f-8df6-4589-98d7-7cea3f518938","process_time":8,"server_id":"app171","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:36.591712","data":{"type":"as","resource":"54113","block":{"resource":"53248-54271","desc":"Assigned by ARIN","name":"IANA 16-bit Autonomous System (AS) Numbers Registry"},"holder":"FASTLY - Fastly, Inc.","announced":true,"query_starttime":"2026-12-17T16:00:00","query_endtime":"2026-12-17T16:00:00"}}
+
+=== who owns AS13335  00:58:36 ===
+curl https://stat.ripe.net/data/as-overview/data.json?resource=AS13335
+{"messages":[],"see_also":[],"version":"1.3","data_call_name":"as-overview","data_call_status":"supported - based on 2.1","cached":true,"expiry":"2026-12-18T01:02:49.328711","query_id":"20261218005837-c401779f-a19b-4b8f-925a-72fa9d67f6af","process_time":8,"server_id":"app181","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:37.495453","data":{"type":"as","resource":"13335","block":{"resource":"13312-15359","desc":"Assigned by ARIN","name":"IANA 16-bit Autonomous System (AS) Numbers Registry"},"holder":"CLOUDFLARENET - Cloudflare, Inc.","announced":true,"query_starttime":"2026-12-17T16:00:00","query_endtime":"2026-12-17T16:00:00"}}
+
+=== who owns AS6315  00:58:37 ===
+curl https://stat.ripe.net/data/as-overview/data.json?resource=AS6315
+{"messages":[],"see_also":[],"version":"1.3","data_call_name":"as-overview","data_call_status":"supported - based on 2.1","cached":false,"expiry":"2026-12-18T01:03:38.418134","query_id":"20261218005838-254fd016-ae79-40a9-9ce6-3e4798f74bef","process_time":115,"server_id":"app172","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:38.421361","data":{"type":"as","resource":"6315","block":{"resource":"5632-6655","desc":"Assigned by ARIN","name":"IANA 16-bit Autonomous System (AS) Numbers Registry"},"holder":"XMISSION - XMission, L.C.","announced":true,"query_starttime":"2026-12-17T16:00:00","query_endtime":"2026-12-17T16:00:00"}}
+
+=== who owns AS25  00:58:38 ===
+curl https://stat.ripe.net/data/as-overview/data.json?resource=AS25
+{"messages":[],"see_also":[],"version":"1.3","data_call_name":"as-overview","data_call_status":"supported - based on 2.1","cached":false,"expiry":"2026-12-18T01:03:39.325394","query_id":"20261218005839-3fa4168f-0c27-46e8-a23f-ca4522d5b9ed","process_time":116,"server_id":"app166","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:39.330682","data":{"type":"as","resource":"25","block":{"resource":"1-1876","desc":"Assigned by ARIN","name":"IANA 16-bit Autonomous System (AS) Numbers Registry"},"holder":"UCB - University of California at Berkeley","announced":true,"query_starttime":"2026-12-17T16:00:00","query_endtime":"2026-12-17T16:00:00"}}
+
+=== who owns AS4385  00:58:39 ===
+curl https://stat.ripe.net/data/as-overview/data.json?resource=AS4385
+{"messages":[],"see_also":[],"version":"1.3","data_call_name":"as-overview","data_call_status":"supported - based on 2.1","cached":false,"expiry":"2026-12-18T01:03:40.332744","query_id":"20261218005840-77ba1897-311e-4df4-87f7-04220a616374","process_time":118,"server_id":"app180","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:40.337926","data":{"type":"as","resource":"4385","block":{"resource":"3354-4607","desc":"Assigned by ARIN","name":"IANA 16-bit Autonomous System (AS) Numbers Registry"},"holder":"RIT-ASN - Rochester Institute of Technology","announced":true,"query_starttime":"2026-12-17T16:00:00","query_endtime":"2026-12-17T16:00:00"}}
+
+=== who owns AS680  00:58:40 ===
+curl https://stat.ripe.net/data/as-overview/data.json?resource=AS680
+{"messages":[],"see_also":[],"version":"1.3","data_call_name":"as-overview","data_call_status":"supported - based on 2.1","cached":false,"expiry":"2026-12-18T01:03:41.371412","query_id":"20261218005841-9fa65534-582f-4b4a-aca4-66cdf84367e5","process_time":117,"server_id":"app193","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:41.376728","data":{"type":"as","resource":"680","block":{"resource":"1-1876","desc":"Assigned by ARIN","name":"IANA 16-bit Autonomous System (AS) Numbers Registry"},"holder":"DFN Verein zur Foerderung eines Deutschen Forschungsnetzes e.V.","announced":true,"query_starttime":"2026-12-17T16:00:00","query_endtime":"2026-12-17T16:00:00"}}
+
+=== who owns AS17932  00:58:41 ===
+curl https://stat.ripe.net/data/as-overview/data.json?resource=AS17932
+{"messages":[],"see_also":[],"version":"1.3","data_call_name":"as-overview","data_call_status":"supported - based on 2.1","cached":false,"expiry":"2026-12-18T01:03:42.425080","query_id":"20261218005842-d463b7e4-c26b-4549-8506-eff210ec5b91","process_time":133,"server_id":"app192","build_version":"v0.13.0-2026.12.16","pipeline":"1579273","status":"ok","status_code":200,"time":"2026-12-18T00:58:42.429999","data":{"type":"as","resource":"17932","block":{"resource":"17408-18431","desc":"Assigned by APNIC","name":"IANA 16-bit Autonomous System (AS) Numbers Registry"},"holder":"JAIST - Japan Advanced Institute of Science and Technology","announced":true,"query_starttime":"2026-12-17T16:00:00","query_endtime":"2026-12-17T16:00:00"}}
+
+=== handshake boise-state  00:58:42 ===
+tlscheck -4 -n 5 www.boisestate.edu
+www.boisestate.edu  trial 1
+  dns          68.3 ms  www.boisestate.edu -> 23.185.0.4:443 (IPv4)
+  connect      34.8 ms  172.30.120.188:36552 -> 23.185.0.4:443
+  handshake    59.6 ms  TLSv1.3 TLS_AES_128_GCM_SHA256 x25519
+www.boisestate.edu  trial 2
+  dns         101.0 ms  www.boisestate.edu -> 23.185.0.4:443 (IPv4)
+  connect      44.0 ms  172.30.120.188:36560 -> 23.185.0.4:443
+  handshake    46.0 ms  TLSv1.3 TLS_AES_128_GCM_SHA256 x25519
+www.boisestate.edu  trial 3
+  dns          77.4 ms  www.boisestate.edu -> 23.185.0.4:443 (IPv4)
+  connect      36.1 ms  172.30.120.188:36572 -> 23.185.0.4:443
+  handshake    53.8 ms  TLSv1.3 TLS_AES_128_GCM_SHA256 x25519
+www.boisestate.edu  trial 4
+  dns          85.7 ms  www.boisestate.edu -> 23.185.0.4:443 (IPv4)
+  connect      35.5 ms  172.30.120.188:36588 -> 23.185.0.4:443
+  handshake    50.2 ms  TLSv1.3 TLS_AES_128_GCM_SHA256 x25519
+www.boisestate.edu  trial 5
+  dns          95.2 ms  www.boisestate.edu -> 23.185.0.4:443 (IPv4)
+  connect      43.2 ms  172.30.120.188:36602 -> 23.185.0.4:443
+  handshake    40.0 ms  TLSv1.3 TLS_AES_128_GCM_SHA256 x25519
+  names     boise-state.implem-fe4.ps-pantheon.com, boisestate.edu, pan-live.boisestate.edu, www.boisestate.edu
+  valid     89 days, 35 left  (2026-10-24 to 2027-01-22)
+  chain 0   s: /CN=boise-state.implem-fe4.ps-pantheon.com
+            i: /C=US/O=Let's Encrypt/CN=YR1
+  chain 1   s: /C=US/O=Let's Encrypt/CN=YR1
+            i: /C=US/O=ISRG/CN=Root YR
+  chain 2   s: /C=US/O=ISRG/CN=Root YR
+            i: /C=US/O=Internet Security Research Group/CN=ISRG Root X1
+  dates     ok    all 3 valid now
+  name      ok    www.boisestate.edu matches www.boisestate.edu
+  links     ok    3 certificates, every signature checks
+  root      ok    chain 2 is signed by /C=US/O=Internet Security Research Group/CN=ISRG Root X1
+  openssl   ok
+  result    PASS
+www.boisestate.edu  connect min 34.8 ms, median 36.1 ms; handshake min 40.0 ms, median 50.2 ms
+exit status 0
+
+=== handshake cdn  00:58:43 ===
+tlscheck -4 -n 5 example.com
+example.com  trial 1
+  dns          94.6 ms  example.com -> 104.20.23.154:443 (IPv4)
+  connect      48.9 ms  172.30.120.188:47514 -> 104.20.23.154:443
+  handshake    62.1 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+example.com  trial 2
+  dns         142.0 ms  example.com -> 172.66.147.243:443 (IPv4)
+  connect      66.2 ms  172.30.120.188:44094 -> 172.66.147.243:443
+  handshake    64.7 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+example.com  trial 3
+  dns         133.6 ms  example.com -> 104.20.23.154:443 (IPv4)
+  connect      49.1 ms  172.30.120.188:47530 -> 104.20.23.154:443
+  handshake    54.0 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+example.com  trial 4
+  dns         158.1 ms  example.com -> 104.20.23.154:443 (IPv4)
+  connect      56.1 ms  172.30.120.188:47536 -> 104.20.23.154:443
+  handshake    62.2 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+example.com  trial 5
+  dns         106.0 ms  example.com -> 172.66.147.243:443 (IPv4)
+  connect      47.5 ms  172.30.120.188:33132 -> 172.66.147.243:443
+  handshake    67.4 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+  names     example.com, *.example.com
+  valid     90 days, 66 left  (2026-11-24 to 2027-02-22)
+  chain 0   s: /CN=example.com
+            i: /C=US/O=SSL Corporation/CN=Cloudflare TLS Issuing ECC CA 3
+  chain 1   s: /C=US/O=SSL Corporation/CN=Cloudflare TLS Issuing ECC CA 3
+            i: /C=US/O=SSL Corporation/CN=SSL.com TLS Transit ECC CA R2
+  chain 2   s: /C=US/O=SSL Corporation/CN=SSL.com TLS Transit ECC CA R2
+            i: /C=US/O=SSL Corporation/CN=SSL.com TLS ECC Root CA 2022
+  chain 3   s: /C=US/O=SSL Corporation/CN=SSL.com TLS ECC Root CA 2022
+            i: /C=GB/ST=Greater Manchester/L=Salford/O=Comodo CA Limited/CN=AAA Certificate Services
+  dates     ok    all 4 valid now
+  name      ok    example.com matches example.com
+  links     ok    4 certificates, every signature checks
+  root      ok    chain 2 is signed by /C=US/O=SSL Corporation/CN=SSL.com TLS ECC Root CA 2022
+  openssl   ok
+  result    PASS
+example.com  connect min 47.5 ms, median 49.1 ms; handshake min 54.0 ms, median 62.2 ms
+exit status 0
+
+=== handshake utah  00:58:44 ===
+tlscheck -4 -n 5 mirrors.xmission.com
+mirrors.xmission.com  trial 1
+  dns          99.7 ms  mirrors.xmission.com -> 198.60.22.13:443 (IPv4)
+  connect      52.2 ms  172.30.120.188:41330 -> 198.60.22.13:443
+  handshake    73.3 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+mirrors.xmission.com  trial 2
+  dns         125.7 ms  mirrors.xmission.com -> 198.60.22.13:443 (IPv4)
+  connect      58.2 ms  172.30.120.188:41340 -> 198.60.22.13:443
+  handshake    71.0 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+mirrors.xmission.com  trial 3
+  dns          94.5 ms  mirrors.xmission.com -> 198.60.22.13:443 (IPv4)
+  connect      59.9 ms  172.30.120.188:41344 -> 198.60.22.13:443
+  handshake    76.8 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+mirrors.xmission.com  trial 4
+  dns          96.0 ms  mirrors.xmission.com -> 198.60.22.13:443 (IPv4)
+  connect      50.9 ms  172.30.120.188:41354 -> 198.60.22.13:443
+  handshake    62.6 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+mirrors.xmission.com  trial 5
+  dns         102.8 ms  mirrors.xmission.com -> 198.60.22.13:443 (IPv4)
+  connect      64.3 ms  172.30.120.188:41366 -> 198.60.22.13:443
+  handshake    72.6 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+  names     *.xmission.com, xmission.com
+  valid     198 days, 83 left  (2026-08-25 to 2027-03-11)
+  chain 0   s: /C=US/ST=Utah/L=Salt Lake City/O=XMission/CN=*.xmission.com
+            i: /C=US/O=DigiCert Inc/CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1
+  chain 1   s: /C=US/O=DigiCert Inc/CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1
+            i: /C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert Global Root G2
+  dates     ok    all 2 valid now
+  name      ok    mirrors.xmission.com matches *.xmission.com
+  links     ok    2 certificates, every signature checks
+  root      ok    chain 1 is signed by /C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert Global Root G2
+  openssl   ok
+  result    PASS
+mirrors.xmission.com  connect min 50.9 ms, median 58.2 ms; handshake min 62.6 ms, median 72.6 ms
+exit status 0
+
+=== handshake california  00:58:46 ===
+tlscheck -4 -n 5 mirrors.ocf.berkeley.edu
+mirrors.ocf.berkeley.edu  trial 1
+  dns         100.0 ms  mirrors.ocf.berkeley.edu -> 169.229.200.70:443 (IPv4)
+  connect      51.4 ms  172.30.120.188:52158 -> 169.229.200.70:443
+  handshake    78.2 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+mirrors.ocf.berkeley.edu  trial 2
+  dns         155.3 ms  mirrors.ocf.berkeley.edu -> 169.229.200.70:443 (IPv4)
+  connect      64.8 ms  172.30.120.188:52170 -> 169.229.200.70:443
+  handshake    78.3 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+mirrors.ocf.berkeley.edu  trial 3
+  dns         140.7 ms  mirrors.ocf.berkeley.edu -> 169.229.200.70:443 (IPv4)
+  connect      60.3 ms  172.30.120.188:52182 -> 169.229.200.70:443
+  handshake   131.7 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+mirrors.ocf.berkeley.edu  trial 4
+  dns         122.2 ms  mirrors.ocf.berkeley.edu -> 169.229.200.70:443 (IPv4)
+  connect      75.1 ms  172.30.120.188:52188 -> 169.229.200.70:443
+  handshake    69.7 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+mirrors.ocf.berkeley.edu  trial 5
+  dns         101.8 ms  mirrors.ocf.berkeley.edu -> 169.229.200.70:443 (IPv4)
+  connect      59.3 ms  172.30.120.188:52190 -> 169.229.200.70:443
+  handshake    86.5 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+  names     apt.ocf.berkeley.edu, apt.ocf.io, fallingrocks.ocf.berkeley.edu, fallingrocks.ocf.io, mirrors.ocf.berkeley.edu, mirrors.ocf.io
+  valid     89 days, 36 left  (2026-10-25 to 2027-01-23)
+  chain 0   s: /CN=fallingrocks.ocf.berkeley.edu
+            i: /C=US/O=Let's Encrypt/CN=YE1
+  chain 1   s: /C=US/O=Let's Encrypt/CN=YE1
+            i: /C=US/O=ISRG/CN=Root YE
+  chain 2   s: /C=US/O=ISRG/CN=Root YE
+            i: /C=US/O=Internet Security Research Group/CN=ISRG Root X2
+  chain 3   s: /C=US/O=Internet Security Research Group/CN=ISRG Root X2
+            i: /C=US/O=Internet Security Research Group/CN=ISRG Root X1
+  dates     ok    all 4 valid now
+  name      ok    mirrors.ocf.berkeley.edu matches mirrors.ocf.berkeley.edu
+  links     ok    4 certificates, every signature checks
+  root      ok    chain 2 is signed by /C=US/O=Internet Security Research Group/CN=ISRG Root X2
+  openssl   ok
+  result    PASS
+mirrors.ocf.berkeley.edu  connect min 51.4 ms, median 60.3 ms; handshake min 69.7 ms, median 78.3 ms
+exit status 0
+
+=== handshake new-york  00:58:47 ===
+tlscheck -4 -n 5 mirrors.rit.edu
+mirrors.rit.edu  trial 1
+  dns         117.0 ms  mirrors.rit.edu -> 129.21.171.72:443 (IPv4)
+  connect      86.0 ms  172.30.120.188:34166 -> 129.21.171.72:443
+  handshake    84.3 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+mirrors.rit.edu  trial 2
+  dns         198.9 ms  mirrors.rit.edu -> 129.21.171.72:443 (IPv4)
+  connect      80.2 ms  172.30.120.188:34180 -> 129.21.171.72:443
+  handshake    86.9 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+mirrors.rit.edu  trial 3
+  dns         104.8 ms  mirrors.rit.edu -> 129.21.171.72:443 (IPv4)
+  connect     125.3 ms  172.30.120.188:34184 -> 129.21.171.72:443
+  handshake    94.2 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+mirrors.rit.edu  trial 4
+  dns         159.1 ms  mirrors.rit.edu -> 129.21.171.72:443 (IPv4)
+  connect      83.9 ms  172.30.120.188:34196 -> 129.21.171.72:443
+  handshake   115.8 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+mirrors.rit.edu  trial 5
+  dns         110.8 ms  mirrors.rit.edu -> 129.21.171.72:443 (IPv4)
+  connect      80.7 ms  172.30.120.188:34202 -> 129.21.171.72:443
+  handshake   103.7 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+  names     mirrors.rit.edu
+  valid     198 days, 161 left  (2026-11-11 to 2027-05-28)
+  chain 0   s: /CN=mirrors.rit.edu
+            i: /C=US/O=SSL Corporation/CN=SSL.com TLS Issuing RSA CA R1
+  chain 1   s: /C=US/O=SSL Corporation/CN=SSL.com TLS Issuing RSA CA R1
+            i: /C=US/O=SSL Corporation/CN=SSL.com TLS RSA Root CA 2022
+  dates     ok    all 2 valid now
+  name      ok    mirrors.rit.edu matches mirrors.rit.edu
+  links     ok    2 certificates, every signature checks
+  root      ok    chain 1 is signed by /C=US/O=SSL Corporation/CN=SSL.com TLS RSA Root CA 2022
+  openssl   ok
+  result    PASS
+mirrors.rit.edu  connect min 80.2 ms, median 83.9 ms; handshake min 84.3 ms, median 94.2 ms
+exit status 0
+
+=== handshake germany  00:58:49 ===
+tlscheck -4 -n 5 ftp.fau.de
+ftp.fau.de  trial 1
+  dns         127.7 ms  ftp.fau.de -> 131.188.12.211:443 (IPv4)
+  connect     278.5 ms  172.30.120.188:36378 -> 131.188.12.211:443
+  handshake   229.0 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+ftp.fau.de  trial 2
+  dns         101.5 ms  ftp.fau.de -> 131.188.12.211:443 (IPv4)
+  connect     165.8 ms  172.30.120.188:36394 -> 131.188.12.211:443
+  handshake   182.3 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+ftp.fau.de  trial 3
+  dns         111.1 ms  ftp.fau.de -> 131.188.12.211:443 (IPv4)
+  connect     204.0 ms  172.30.120.188:36400 -> 131.188.12.211:443
+  handshake   233.2 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+ftp.fau.de  trial 4
+  dns         114.7 ms  ftp.fau.de -> 131.188.12.211:443 (IPv4)
+  connect     226.7 ms  172.30.120.188:36414 -> 131.188.12.211:443
+  handshake   233.6 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+ftp.fau.de  trial 5
+  dns         260.7 ms  ftp.fau.de -> 131.188.12.211:443 (IPv4)
+  connect     169.9 ms  172.30.120.188:36420 -> 131.188.12.211:443
+  handshake   227.7 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 x25519
+  names     ftp.fau.de, ftp.uni-erlangen.de, ftp.rrze.uni-erlangen.de
+  valid     198 days, 155 left  (2026-11-04 to 2027-05-22)
+  chain 0   s: /C=DE/ST=Bayern/O=Friedrich-Alexander-Universitaet Erlangen-Nuernberg/CN=ftp.fau.de
+            i: /C=GR/O=Hellenic Academic and Research Institutions CA/CN=GEANT TLS ECC 1
+  chain 1   s: /C=GR/O=Hellenic Academic and Research Institutions CA/CN=GEANT TLS ECC 1
+            i: /C=GR/O=Hellenic Academic and Research Institutions CA/CN=HARICA TLS ECC Root CA 2021
+  chain 2   s: /C=GR/O=Hellenic Academic and Research Institutions CA/CN=HARICA TLS ECC Root CA 2021
+            i: /C=GR/L=Athens/O=Hellenic Academic and Research Institutions Cert. Authority/CN=Hellenic Academic and Research Institutions ECC RootCA 2015
+  dates     ok    all 3 valid now
+  name      ok    ftp.fau.de matches ftp.fau.de
+  links     ok    3 certificates, every signature checks
+  root      ok    chain 1 is signed by /C=GR/O=Hellenic Academic and Research Institutions CA/CN=HARICA TLS ECC Root CA 2021
+  openssl   ok
+  result    PASS
+ftp.fau.de  connect min 165.8 ms, median 204.0 ms; handshake min 182.3 ms, median 229.0 ms
+exit status 0
+
+=== handshake japan  00:58:52 ===
+tlscheck -4 -n 5 ftp.jaist.ac.jp
+ftp.jaist.ac.jp  trial 1
+  dns         120.8 ms  ftp.jaist.ac.jp -> 150.65.7.130:443 (IPv4)
+  connect     189.4 ms  172.30.120.188:36416 -> 150.65.7.130:443
+  handshake   411.6 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 secp256r1
+ftp.jaist.ac.jp  trial 2
+  dns         110.6 ms  ftp.jaist.ac.jp -> 150.65.7.130:443 (IPv4)
+  connect     174.3 ms  172.30.120.188:36422 -> 150.65.7.130:443
+  handshake   373.0 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 secp256r1
+ftp.jaist.ac.jp  trial 3
+  dns         101.0 ms  ftp.jaist.ac.jp -> 150.65.7.130:443 (IPv4)
+  connect     189.6 ms  172.30.120.188:36438 -> 150.65.7.130:443
+  handshake   393.3 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 secp256r1
+ftp.jaist.ac.jp  trial 4
+  dns         151.0 ms  ftp.jaist.ac.jp -> 150.65.7.130:443 (IPv4)
+  connect     197.7 ms  172.30.120.188:36446 -> 150.65.7.130:443
+  handshake   400.3 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 secp256r1
+ftp.jaist.ac.jp  trial 5
+  dns         135.0 ms  ftp.jaist.ac.jp -> 150.65.7.130:443 (IPv4)
+  connect     215.4 ms  172.30.120.188:39034 -> 150.65.7.130:443
+  handshake   399.3 ms  TLSv1.3 TLS_AES_256_GCM_SHA384 secp256r1
+  names     ftp.jaist.ac.jp
+  valid     89 days, 64 left  (2026-11-22 to 2027-02-20)
+  chain 0   s: /CN=ftp.jaist.ac.jp
+            i: /C=US/O=Let's Encrypt/CN=YE2
+  chain 1   s: /C=US/O=Let's Encrypt/CN=YE2
+            i: /C=US/O=ISRG/CN=Root YE
+  chain 2   s: /C=US/O=ISRG/CN=Root YE
+            i: /C=US/O=Internet Security Research Group/CN=ISRG Root X2
+  chain 3   s: /C=US/O=Internet Security Research Group/CN=ISRG Root X2
+            i: /C=US/O=Internet Security Research Group/CN=ISRG Root X1
+  dates     ok    all 4 valid now
+  name      ok    ftp.jaist.ac.jp matches ftp.jaist.ac.jp
+  links     ok    4 certificates, every signature checks
+  root      ok    chain 2 is signed by /C=US/O=Internet Security Research Group/CN=ISRG Root X2
+  openssl   ok
+  result    PASS
+ftp.jaist.ac.jp  connect min 174.3 ms, median 189.6 ms; handshake min 373.0 ms, median 399.3 ms
+exit status 0
+
+=== bad certificate expired  00:58:55 ===
+tlscheck -4 expired.badssl.com
+expired.badssl.com  trial 1
+  dns         152.3 ms  expired.badssl.com -> 104.154.89.105:443 (IPv4)
+  connect    1093.4 ms  172.30.120.188:49062 -> 104.154.89.105:443
+  handshake   315.1 ms  TLSv1.2 ECDHE-RSA-AES128-GCM-SHA256 secp256r1
+  names     *.badssl.com, badssl.com
+  valid     3 days, -4267 left  (2015-04-09 to 2015-04-12)
+  chain 0   s: /OU=Domain Control Validated/OU=PositiveSSL Wildcard/CN=*.badssl.com
+            i: /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Domain Validation Secure Server CA
+  chain 1   s: /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Domain Validation Secure Server CA
+            i: /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Certification Authority
+  chain 2   s: /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Certification Authority
+            i: /C=SE/O=AddTrust AB/OU=AddTrust External TTP Network/CN=AddTrust External CA Root
+  dates     FAIL  chain 0 expired 4267 days ago; chain 2 expired 2392 days ago
+  name      ok    expired.badssl.com matches *.badssl.com
+  links     ok    3 certificates, every signature checks
+  root      ok    chain 1 is signed by /C=GB/ST=Greater Manchester/L=Salford/O=COMODO CA Limited/CN=COMODO RSA Certification Authority
+  openssl   certificate has expired
+  result    FAIL
+expired.badssl.com  connect min 1093.4 ms, median 1093.4 ms; handshake min 315.1 ms, median 315.1 ms
+exit status 2
+
+=== bad certificate wrong-host  00:58:57 ===
+tlscheck -4 wrong.host.badssl.com
+wrong.host.badssl.com  trial 1
+  dns         176.5 ms  wrong.host.badssl.com -> 104.154.89.105:443 (IPv4)
+  connect      62.5 ms  172.30.120.188:49066 -> 104.154.89.105:443
+  handshake   421.2 ms  TLSv1.2 ECDHE-RSA-AES128-GCM-SHA256 secp256r1
+  names     *.badssl.com, badssl.com
+  valid     89 days, 73 left  (2026-12-01 to 2027-03-01)
+  chain 0   s: /CN=*.badssl.com
+            i: /C=US/O=Let's Encrypt/CN=YR2
+  chain 1   s: /C=US/O=Let's Encrypt/CN=YR2
+            i: /C=US/O=ISRG/CN=Root YR
+  chain 2   s: /C=US/O=ISRG/CN=Root YR
+            i: /C=US/O=Internet Security Research Group/CN=ISRG Root X1
+  dates     ok    all 3 valid now
+  name      FAIL  wrong.host.badssl.com matches none of the leaf's 2 DNS names
+  links     ok    3 certificates, every signature checks
+  root      ok    chain 2 is signed by /C=US/O=Internet Security Research Group/CN=ISRG Root X1
+  openssl   hostname mismatch
+  result    FAIL
+wrong.host.badssl.com  connect min 62.5 ms, median 62.5 ms; handshake min 421.2 ms, median 421.2 ms
+exit status 2
+
+=== bad certificate self-signed  00:58:58 ===
+tlscheck -4 self-signed.badssl.com
+self-signed.badssl.com  trial 1
+  dns         191.5 ms  self-signed.badssl.com -> 104.154.89.105:443 (IPv4)
+  connect    2112.9 ms  172.30.120.188:49068 -> 104.154.89.105:443
+  handshake  1002.6 ms  TLSv1.2 ECDHE-RSA-AES128-GCM-SHA256 secp256r1
+  names     *.badssl.com, badssl.com
+  valid     730 days, 727 left  (2026-12-15 to 2028-12-14)
+  chain 0   s: /C=US/ST=California/L=San Francisco/O=BadSSL/CN=*.badssl.com
+            i: /C=US/ST=California/L=San Francisco/O=BadSSL/CN=*.badssl.com
+  dates     ok    all 1 valid now
+  name      ok    self-signed.badssl.com matches *.badssl.com
+  links     ok    1 certificate, no links to check
+  root      FAIL  no root in the trust store signed any of the 1 certificates; the last one's issuer is /C=US/ST=California/L=San Francisco/O=BadSSL/CN=*.badssl.com
+  openssl   self-signed certificate
+  result    FAIL
+self-signed.badssl.com  connect min 2112.9 ms, median 2112.9 ms; handshake min 1002.6 ms, median 1002.6 ms
+exit status 2
+
+=== bad certificate untrusted-root  00:59:01 ===
+tlscheck -4 untrusted-root.badssl.com
+untrusted-root.badssl.com  trial 1
+  dns         175.8 ms  untrusted-root.badssl.com -> 104.154.89.105:443 (IPv4)
+  connect      59.1 ms  172.30.120.188:49084 -> 104.154.89.105:443
+  handshake  1478.5 ms  TLSv1.2 ECDHE-RSA-AES128-GCM-SHA256 secp256r1
+  names     *.badssl.com, badssl.com
+  valid     730 days, 727 left  (2026-12-15 to 2028-12-14)
+  chain 0   s: /C=US/ST=California/L=San Francisco/O=BadSSL/CN=*.badssl.com
+            i: /C=US/ST=California/L=San Francisco/O=BadSSL/CN=BadSSL Untrusted Root Certificate Authority
+  chain 1   s: /C=US/ST=California/L=San Francisco/O=BadSSL/CN=BadSSL Untrusted Root Certificate Authority
+            i: /C=US/ST=California/L=San Francisco/O=BadSSL/CN=BadSSL Untrusted Root Certificate Authority
+  dates     ok    all 2 valid now
+  name      ok    untrusted-root.badssl.com matches *.badssl.com
+  links     ok    2 certificates, every signature checks
+  root      FAIL  no root in the trust store signed any of the 2 certificates; the last one's issuer is /C=US/ST=California/L=San Francisco/O=BadSSL/CN=BadSSL Untrusted Root Certificate Authority
+  openssl   self-signed certificate in certificate chain
+  result    FAIL
+untrusted-root.badssl.com  connect min 59.1 ms, median 59.1 ms; handshake min 1478.5 ms, median 1478.5 ms
+exit status 2
+
+=== bad certificate revoked  00:59:03 ===
+tlscheck -4 revoked.badssl.com
+revoked.badssl.com  trial 1
+  dns         183.8 ms  revoked.badssl.com -> 104.154.89.105:443 (IPv4)
+  connect      70.7 ms  172.30.120.188:49100 -> 104.154.89.105:443
+  handshake   349.8 ms  TLSv1.2 ECDHE-ECDSA-AES128-GCM-SHA256 secp256r1
+  names     revoked.badssl.com
+  valid     89 days, 59 left  (2026-11-17 to 2027-02-15)
+  chain 0   s: /CN=revoked.badssl.com
+            i: /C=US/O=Let's Encrypt/CN=YE1
+  chain 1   s: /C=US/O=Let's Encrypt/CN=YE1
+            i: /C=US/O=ISRG/CN=Root YE
+  chain 2   s: /C=US/O=ISRG/CN=Root YE
+            i: /C=US/O=Internet Security Research Group/CN=ISRG Root X2
+  chain 3   s: /C=US/O=Internet Security Research Group/CN=ISRG Root X2
+            i: /C=US/O=Internet Security Research Group/CN=ISRG Root X1
+  dates     ok    all 4 valid now
+  name      ok    revoked.badssl.com matches revoked.badssl.com
+  links     ok    4 certificates, every signature checks
+  root      ok    chain 2 is signed by /C=US/O=Internet Security Research Group/CN=ISRG Root X2
+  openssl   ok
+  result    PASS
+revoked.badssl.com  connect min 70.7 ms, median 70.7 ms; handshake min 349.8 ms, median 349.8 ms
+exit status 0
+
+=== download utah  00:59:03 ===
+utah  trial 1  curl -4 -o /dev/null https://mirrors.xmission.com/debian/dists/trixie/main/binary-amd64/Packages.gz
+  time_namelookup     0.122744 s
+  time_connect        0.182565 s
+  time_appconnect     0.265691 s
+  time_starttransfer  0.323531 s
+  time_total          1.309463 s
+  4-tuple             172.30.120.188:56914 -> 198.60.22.13:443
+  http_code           200
+  size_download       13335627 bytes
+  speed_download      10184042 bytes/s
+  throughput          81.47 Mbit/s (speed_download x 8 / 10^6)
+  exit status         0
+utah  trial 2  curl -4 -o /dev/null https://mirrors.xmission.com/debian/dists/trixie/main/binary-amd64/Packages.gz
+  time_namelookup     0.117849 s
+  time_connect        0.182490 s
+  time_appconnect     0.271010 s
+  time_starttransfer  0.343857 s
+  time_total          1.386635 s
+  4-tuple             172.30.120.188:60434 -> 198.60.22.13:443
+  http_code           200
+  size_download       13335627 bytes
+  speed_download      9617258 bytes/s
+  throughput          76.94 Mbit/s (speed_download x 8 / 10^6)
+  exit status         0
+
+=== download japan  00:59:06 ===
+japan  trial 1  curl -4 -o /dev/null https://ftp.jaist.ac.jp/debian/dists/trixie/main/binary-amd64/Packages.gz
+  time_namelookup     0.090286 s
+  time_connect        0.297480 s
+  time_appconnect     0.728151 s
+  time_starttransfer  0.925576 s
+  time_total          17.520434 s
+  4-tuple             172.30.120.188:42354 -> 150.65.7.130:443
+  http_code           200
+  size_download       13335627 bytes
+  speed_download      761147 bytes/s
+  throughput          6.09 Mbit/s (speed_download x 8 / 10^6)
+  exit status         0
+japan  trial 2  curl -4 -o /dev/null https://ftp.jaist.ac.jp/debian/dists/trixie/main/binary-amd64/Packages.gz
+  time_namelookup     0.090803 s
+  time_connect        0.364389 s
+  time_appconnect     0.780045 s
+  time_starttransfer  1.015294 s
+  time_total          10.020673 s
+  4-tuple             172.30.120.188:55704 -> 150.65.7.130:443
+  http_code           200
+  size_download       13335627 bytes
+  speed_download      1330811 bytes/s
+  throughput          10.65 Mbit/s (speed_download x 8 / 10^6)
+  exit status         0
+
+=== route mirrors.xmission.com  00:59:34 ===
+note: mtr is not installed here, so there is no route from this vantage point (this script installs nothing)
+
+=== route ftp.jaist.ac.jp  00:59:34 ===
+note: mtr is not installed here, so there is no route from this vantage point (this script installs nothing)
+
+=== neighbors  00:59:34 ===
+--- ip neigh
+172.30.112.1 dev eth0 lladdr 00:15:5d:7b:3d:18 REACHABLE 
+--- windows: arp.exe -a
+
+Interface: 192.168.12.240 --- 0x4
+  Internet Address      Physical Address      Type
+  192.168.12.1          bc-af-6e-71-d4-62     dynamic   
+  192.168.12.104        b0-e4-5c-fe-22-90     dynamic   
+  192.168.12.137        e6-aa-e4-3e-8d-a2     dynamic   
+  192.168.12.142        8a-74-7a-2a-c5-8f     dynamic   
+  192.168.12.151        00-72-ee-1e-7a-ad     dynamic   
+  192.168.12.167        e8-f4-08-2b-07-73     dynamic   
+  192.168.12.183        28-de-1c-c1-19-cd     dynamic   
+  192.168.12.201        06-6c-ac-7c-16-25     dynamic   
+  192.168.12.247        de-38-40-c2-ec-e3     dynamic   
+  192.168.12.255        ff-ff-ff-ff-ff-ff     static    
+  224.0.0.22            01-00-5e-00-00-16     static    
+  224.0.0.251           01-00-5e-00-00-fb     static    
+  224.0.0.252           01-00-5e-00-00-fc     static    
+  239.255.255.250       01-00-5e-7f-ff-fa     static    
+  255.255.255.255       ff-ff-ff-ff-ff-ff     static    
+
+Interface: 192.168.56.1 --- 0xf
+  Internet Address      Physical Address      Type
+  192.168.56.255        ff-ff-ff-ff-ff-ff     static    
+  224.0.0.22            01-00-5e-00-00-16     static    
+  224.0.0.251           01-00-5e-00-00-fb     static    
+  224.0.0.252           01-00-5e-00-00-fc     static    
+  239.255.255.250       01-00-5e-7f-ff-fa     static    
+
+Interface: 10.25.128.184 --- 0x12
+  Internet Address      Physical Address      Type
+  10.50.23.249          02-50-41-00-00-02     dynamic   
+  10.50.23.250          02-50-41-00-00-02     dynamic   
+  23.216.6.143          02-50-41-00-00-02     dynamic   
+  23.216.6.145          02-50-41-00-00-02     dynamic   
+  224.0.0.22            01-00-5e-00-00-16     static    
+  224.0.0.251           01-00-5e-00-00-fb     static    
+  224.0.0.252           01-00-5e-00-00-fc     static    
+  239.255.255.250       01-00-5e-7f-ff-fa     static    
+
+Interface: 172.19.48.1 --- 0x27
+  Internet Address      Physical Address      Type
+  172.19.63.255         ff-ff-ff-ff-ff-ff     static    
+  224.0.0.22            01-00-5e-00-00-16     static    
+  224.0.0.251           01-00-5e-00-00-fb     static    
+  224.0.0.252           01-00-5e-00-00-fc     static    
+  239.255.255.250       01-00-5e-7f-ff-fa     static    
+  255.255.255.255       ff-ff-ff-ff-ff-ff     static    
+
+Interface: 172.30.112.1 --- 0x36
+  Internet Address      Physical Address      Type
+  172.30.120.188        00-15-5d-0a-e9-4b     dynamic   
+  172.30.127.255        ff-ff-ff-ff-ff-ff     static    
+  224.0.0.22            01-00-5e-00-00-16     static    
+  224.0.0.251           01-00-5e-00-00-fb     static    
+  224.0.0.252           01-00-5e-00-00-fc     static    
+  239.255.255.250       01-00-5e-7f-ff-fa     static    
+
+=== done in 76 s, 0 failed ===
